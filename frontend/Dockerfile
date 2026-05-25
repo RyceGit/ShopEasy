@@ -1,16 +1,10 @@
-FROM node:20 AS builder
+FROM nginx:alpine
 
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+# Копируем всё из локальной папки build в Nginx
+COPY build /usr/share/nginx/html
 
-COPY . .
-RUN npm run build -- --configuration=production
-
-FROM nginx:stable-alpine
-
-RUN rm -rf /usr/share/nginx/html/*
-COPY --from=builder /app/dist/frontend/browser /usr/share/nginx/html
+# Копируем конфиг
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
-
+CMD ["nginx", "-g", "daemon off;"]
